@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Révolution Française — Jeu Chronologique</title>
+
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║   APPLICATION PÉDAGOGIQUE — LA RÉVOLUTION FRANÇAISE      ║
+  ║   Niveau : 4ème | Matière : Histoire                      ║
+  ║   Auteur : généré par IA | Usage : autonome hors classe   ║
+  ╚══════════════════════════════════════════════════════════╝
+
+  POUR MODIFIER LES QUESTIONS :
+  Cherchez la section "BASE DE DONNÉES DES QUESTIONS" plus bas dans le JS.
+  Chaque question suit ce format :
+  {
+    question: "Texte de la question",
+    answers: ["Choix 1", "Choix 2", "Choix 3", "Choix 4"],  // Toujours 4 choix
+    correct: 0,   // Index de la bonne réponse (0 = premier choix, 1 = deuxième, etc.)
+    hint: "Indice affiché en mode révision",
+    explanation: "Explication courte affichée après la réponse",
+    date: "14 juillet 1789"  // Date affichée dans le tableau des journées
+  }
+-->
+
+<style>
+  /* ── VARIABLES DE THÈME ─────────────────────────────────────── */
+  :root {
+    --bleu:    #1a3a5c;
+    --bleu-clair: #2e6aad;
+    --rouge:   #c0392b;
+    --or:      #c8a84b;
+    --or-clair:#f0d98a;
+    --creme:   #faf6ef;
+    --gris-clair: #f0ece4;
+    --gris:    #9a9488;
+    --texte:   #1e1b16;
+    --blanc:   #ffffff;
+    --vert:    #2e7d4f;
+
+    --radius: 12px;
+    --shadow: 0 4px 20px rgba(26,58,92,0.10);
+    --shadow-lg: 0 8px 40px rgba(26,58,92,0.18);
+
+    /* Typographie : Playfair Display pour les titres, Lora pour le corps */
+    --font-titre: 'Playfair Display', 'Georgia', serif;
+    --font-corps: 'Lora', 'Palatino Linotype', serif;
+    --font-ui:    'Segoe UI', 'Helvetica Neue', sans-serif;
+  }
+
+  /* ── RESET & BASE ───────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-corps);
+    background: var(--creme);
+    color: var(--texte);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── FOND DÉCORATIF ─────────────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(42,102,173,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 80%, rgba(192,57,43,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── CONTENEUR PRINCIPAL ────────────────────────────────────── */
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 760px;
+    padding: 16px;
+  }
+
+  /* ── EN-TÊTE ────────────────────────────────────────────────── */
+  .header {
+    text-align: center;
+    padding: 36px 20px 24px;
+    border-bottom: 2px solid var(--or);
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .header::before, .header::after {
+    content: '⚜';
+    font-size: 20px;
+    color: var(--or);
+    position: absolute;
+    top: 36px;
+  }
+  .header::before { left: 20px; }
+  .header::after  { right: 20px; }
+
+  .header h1 {
+    font-family: var(--font-titre);
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--bleu);
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+
+  .header .sous-titre {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    color: var(--gris);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* ── BANDEAU TRICOLORE ──────────────────────────────────────── */
+  .tricolore {
+    display: flex;
+    height: 5px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 16px auto 0;
+    width: 120px;
+  }
+  .tricolore span { flex: 1; }
+  .tricolore .b { background: var(--bleu); }
+  .tricolore .w { background: var(--blanc); border: 1px solid #ddd; }
+  .tricolore .r { background: var(--rouge); }
+
+  /* ── CARTE PRINCIPALE ───────────────────────────────────────── */
+  .carte {
+    background: var(--blanc);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(200,168,75,0.25);
+    animation: apparition 0.4s ease;
+  }
+
+  @keyframes apparition {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TABLEAU DE BORD ────────────────────────────────────────── */
+  .tableau-bord {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 70px;
+    background: var(--gris-clair);
+    border-radius: 10px;
+    padding: 10px 8px;
+    border: 1px solid rgba(200,168,75,0.2);
+  }
+
+  .stat .label {
+    font-family: var(--font-ui);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gris);
+    margin-bottom: 4px;
+  }
+
+  .stat .valeur {
+    font-family: var(--font-titre);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--bleu);
+    line-height: 1;
+  }
+
+  #timer.urgence { color: var(--rouge); animation: pulse 0.5s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.08); } }
+
+  /* ── BARRE DE PROGRESSION ───────────────────────────────────── */
+  .progress-container {
+    margin-bottom: 24px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    color: var(--gris);
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--gris-clair);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(200,168,75,0.2);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--bleu), var(--bleu-clair));
+    border-radius: 8px;
+    transition: width 0.5s ease;
+  }
+
+  /* ── BADGE MODE ─────────────────────────────────────────────── */
+  .badge-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--or-clair);
+    color: var(--bleu);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-radius: 20px;
+    padding: 4px 12px;
+    border: 1px solid var(--or);
+    margin-bottom: 20px;
+  }
+
+  /* ── QUESTION ───────────────────────────────────────────────── */
+  .question-numero {
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gris);
+    margin-bottom: 10px;
+  }
+
+  .question-texte {
+    font-family: var(--font-titre);
+    font-size: clamp(1.05rem, 3vw, 1.3rem);
+    color: var(--bleu);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gris-clair);
+  }
+
+  /* ── INDICE (MODE RÉVISION) ─────────────────────────────────── */
+  .indice {
+    background: linear-gradient(135deg, #fffbe8, #fef9e7);
+    border: 1px solid var(--or);
+    border-left: 4px solid var(--or);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    font-size: 0.88rem;
+    color: #5a4a1a;
+    display: none;
+    animation: apparition 0.3s ease;
+  }
+
+  .indice.visible { display: flex; align-items: flex-start; gap: 10px; }
+  .indice .icone { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── RÉPONSES ───────────────────────────────────────────────── */
+  .grille-reponses {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 500px) {
+    .grille-reponses { grid-template-columns: 1fr; }
+  }
+
+  .btn-reponse {
+    padding: 14px 16px;
+    border: 2px solid var(--gris-clair);
+    border-radius: 10px;
+    background: var(--blanc);
+    font-family: var(--font-corps);
+    font-size: 0.92rem;
+    color: var(--texte);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    line-height: 1.4;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-reponse .lettre {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--gris-clair);
+    border-radius: 50%;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gris);
+    margin-right: 8px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .btn-reponse:hover:not(:disabled) {
+    border-color: var(--bleu-clair);
+    background: #eef4fb;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46,106,173,0.15);
+  }
+
+  .btn-reponse:hover:not(:disabled) .lettre {
+    background: var(--bleu-clair);
+    color: var(--blanc);
+  }
+
+  .btn-reponse.correct {
+    border-color: var(--vert);
+    background: #edf7f2;
+    color: var(--vert);
+    animation: bonne-reponse 0.4s ease;
+  }
+
+  .btn-reponse.correct .lettre {
+    background: var(--vert);
+    color: var(--blanc);
+  }
+
+  .btn-reponse.incorrect {
+    border-color: var(--rouge);
+    background: #fdf0ef;
+    color: var(--rouge);
+    animation: mauvaise-reponse 0.4s ease;
+  }
+
+  .btn-reponse.incorrect .lettre {
+    background: var(--rouge);
+    color: var(--blanc);
+  }
+
+  @keyframes bonne-reponse {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+  @keyframes mauvaise-reponse {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    75%      { transform: translateX(6px); }
+  }
+
+  .btn-reponse:disabled { cursor: not-allowed; opacity: 0.7; }
+
+  /* ── EXPLICATION ────────────────────────────────────────────── */
+  .explication {
+    display: none;
+    background: var(--gris-clair);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #444;
+    margin-bottom: 18px;
+    animation: apparition 0.3s ease;
+  }
+  .explication.visible { display: flex; gap: 10px; align-items: flex-start; }
+  .explication .icone { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* ── BOUTONS D'ACTION ───────────────────────────────────────── */
+  .actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .btn-primaire {
+    background: var(--bleu);
+    color: var(--blanc);
+    border-color: var(--bleu);
+  }
+  .btn-primaire:hover { background: var(--bleu-clair); border-color: var(--bleu-clair); transform: translateY(-2px); }
+
+  .btn-secondaire {
+    background: transparent;
+    color: var(--bleu);
+    border-color: var(--bleu);
+  }
+  .btn-secondaire:hover { background: var(--bleu); color: var(--blanc); }
+
+  .btn-or {
+    background: var(--or);
+    color: var(--bleu);
+    border-color: var(--or);
+    font-weight: 700;
+  }
+  .btn-or:hover { background: var(--or-clair); transform: translateY(-2px); }
+
+  .btn-rouge {
+    background: var(--rouge);
+    color: var(--blanc);
+    border-color: var(--rouge);
+  }
+  .btn-rouge:hover { opacity: 0.85; }
+
+  /* ── ÉCRAN DE FIN ───────────────────────────────────────────── */
+  .ecran-fin { text-align: center; padding: 8px 0; }
+
+  .score-final {
+    font-family: var(--font-titre);
+    font-size: clamp(3rem, 10vw, 5rem);
+    color: var(--bleu);
+    line-height: 1;
+    margin: 16px 0 4px;
+  }
+
+  .score-label {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gris);
+    margin-bottom: 20px;
+  }
+
+  .badge-resultat {
+    display: inline-block;
+    background: var(--bleu);
+    color: var(--blanc);
+    font-family: var(--font-titre);
+    font-size: 1.1rem;
+    padding: 12px 28px;
+    border-radius: 30px;
+    margin-bottom: 20px;
+    border: 3px solid var(--or);
+    animation: apparition 0.5s ease 0.2s both;
+  }
+
+  .stats-fin {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0 28px;
+  }
+
+  .stat-fin {
+    background: var(--gris-clair);
+    border-radius: 10px;
+    padding: 14px 10px;
+    border: 1px solid rgba(200,168,75,0.25);
+  }
+
+  .stat-fin .val { font-family: var(--font-titre); font-size: 1.6rem; color: var(--bleu); }
+  .stat-fin .lbl { font-family: var(--font-ui); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gris); margin-top: 2px; }
+
+  /* ── ÉTOILES ────────────────────────────────────────────────── */
+  .etoiles {
+    font-size: 2.2rem;
+    letter-spacing: 6px;
+    margin-bottom: 10px;
+    animation: apparition 0.5s ease 0.1s both;
+  }
+
+  /* ── CONFETTIS ──────────────────────────────────────────────── */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+    animation: tomber linear forwards;
+  }
+
+  @keyframes tomber {
+    0%   { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
+  }
+
+  /* ── ÉCRAN D'ACCUEIL ────────────────────────────────────────── */
+  .ecran-accueil { text-align: center; }
+
+  .intro-texte {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #555;
+    margin-bottom: 24px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .regles {
+    background: var(--gris-clair);
+    border-radius: 10px;
+    padding: 18px 20px;
+    text-align: left;
+    margin-bottom: 28px;
+    border: 1px solid rgba(200,168,75,0.25);
+  }
+
+  .regles h3 {
+    font-family: var(--font-titre);
+    font-size: 1rem;
+    color: var(--bleu);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .regle {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #555;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .regle .puce { color: var(--or); font-size: 1rem; flex-shrink: 0; }
+
+  /* ── BASCULE MODE ───────────────────────────────────────────── */
+  .toggle-mode {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+  }
+
+  .toggle {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    background: var(--gris-clair);
+    border-radius: 13px;
+    cursor: pointer;
+    border: 2px solid var(--gris);
+    transition: background 0.3s;
+  }
+
+  .toggle.actif { background: var(--or); border-color: var(--or); }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: var(--blanc);
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .toggle.actif::after { transform: translateX(22px); }
+
+  /* ── TABLEAU DES JOURNÉES (RÉVISION) ────────────────────────── */
+  .tableau-journees {
+    margin-top: 20px;
+  }
+
+  .tableau-journees h3 {
+    font-family: var(--font-titre);
+    font-size: 1rem;
+    color: var(--bleu);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--or);
+  }
+
+  .journee {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gris-clair);
+    font-size: 0.85rem;
+  }
+
+  .journee:last-child { border-bottom: none; }
+
+  .journee-date {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    color: var(--rouge);
+    white-space: nowrap;
+    min-width: 100px;
+    font-size: 0.8rem;
+  }
+
+  .journee-desc { color: #444; line-height: 1.5; }
+
+  /* ── FOOTER ─────────────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    color: var(--gris);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── NOTIFICATION FLOTTANTE ─────────────────────────────────── */
+  .notif {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: var(--bleu);
+    color: var(--blanc);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    z-index: 500;
+    animation: notif-apparition 0.3s ease;
+    border-left: 4px solid var(--or);
+    max-width: 240px;
+  }
+
+  @keyframes notif-apparition {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── UTILITAIRES ────────────────────────────────────────────── */
+  .cache { display: none !important; }
+  .centre { text-align: center; }
+  .mt8  { margin-top: 8px; }
+  .mt16 { margin-top: 16px; }
+</style>
+</head>
+
+<body>
+
+<!-- ── CONTENEUR CONFETTIS ── -->
+<div class="confetti-container" id="confettis"></div>
+
+<div class="app">
+
+  <!-- ── EN-TÊTE PERMANENT ── -->
+  <header class="header">
+    <h1>La Révolution<br>Française</h1>
+    <p class="sous-titre">Les Grandes Journées Révolutionnaires</p>
+    <div class="tricolore"><span class="b"></span><span class="w"></span><span class="r"></span></div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- ÉCRAN 1 : ACCUEIL                                        -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="ecran-accueil" class="carte ecran-accueil">
+
+    <p class="intro-texte">
+      La France est en révolution ! Prouve ta connaissance des grandes journées qui ont changé l'histoire.
+      Replace dans l'ordre les événements qui ont renversé la monarchie.
+    </p>
+
+    <div class="regles">
+      <h3>📜 Règles du jeu</h3>
+      <div class="regle"><span class="puce">⚔️</span> 10 questions sur les journées révolutionnaires</div>
+      <div class="regle"><span class="puce">⏱️</span> 20 secondes par question en mode Défi</div>
+      <div class="regle"><span class="puce">⭐</span> 10 points par bonne réponse, bonus pour la rapidité</div>
+      <div class="regle"><span class="puce">📖</span> Mode Révision : indices visibles, pas de chrono</div>
+    </div>
+
+    <!-- Bascule mode révision -->
+    <div class="toggle-mode">
+      <span>Mode Défi</span>
+      <div class="toggle" id="toggle-revision" onclick="basculerModeRevision()"></div>
+      <span>Mode Révision 📖</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-or" onclick="demarrerJeu()">⚜ Commencer le jeu ⚜</button>
+    </div>
+
+    <!-- Tableau de révision des journées -->
+    <div class="tableau-journees mt16" id="tableau-journees">
+      <h3>📅 Les grandes journées à connaître</h3>
+      <!-- Rempli dynamiquement par JS -->
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- ÉCRAN 2 : JEU                                            -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="ecran-jeu" class="cache">
+
+    <!-- Tableau de bord -->
+    <div class="tableau-bord">
+      <div class="stat">
+        <span class="label">Score</span>
+        <span class="valeur" id="score-display">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">Question</span>
+        <span class="valeur" id="q-display">1/10</span>
+      </div>
+      <div class="stat">
+        <span class="label">⏱ Temps</span>
+        <span class="valeur" id="timer">20</span>
+      </div>
+      <div class="stat">
+        <span class="label">Série</span>
+        <span class="valeur" id="serie-display">0🔥</span>
+      </div>
+    </div>
+
+    <!-- Barre de progression -->
+    <div class="progress-container">
+      <div class="progress-label">
+        <span id="progress-texte">Question 1 sur 10</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Carte question -->
+    <div class="carte" id="carte-question">
+
+      <div id="badge-mode" class="badge-mode cache">📖 Mode Révision — Indices activés</div>
+
+      <p class="question-numero" id="q-numero">Question 1</p>
+      <p class="question-texte" id="q-texte"></p>
+
+      <!-- Indice (mode révision) -->
+      <div class="indice" id="indice">
+        <span class="icone">💡</span>
+        <span id="indice-texte"></span>
+      </div>
+
+      <!-- Réponses -->
+      <div class="grille-reponses" id="grille-reponses"></div>
+
+      <!-- Explication -->
+      <div class="explication" id="explication">
+        <span class="icone">📚</span>
+        <span id="explication-texte"></span>
+      </div>
+
+      <!-- Bouton suivant -->
+      <div class="actions">
+        <button class="btn btn-primaire cache" id="btn-suivant" onclick="questionSuivante()">
+          Question suivante →
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- ÉCRAN 3 : RÉSULTATS                                      -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="ecran-fin" class="carte ecran-fin cache">
+
+    <p class="sous-titre" style="text-align:center;margin-bottom:8px;">Fin de partie !</p>
+    <div class="etoiles" id="etoiles-fin">⭐⭐⭐</div>
+
+    <div class="score-final" id="score-fin">0</div>
+    <p class="score-label">points au total</p>
+
+    <div class="badge-resultat" id="badge-fin">Apprenti Révolutionnaire</div>
+
+    <div class="stats-fin">
+      <div class="stat-fin">
+        <div class="val" id="fin-bonnes">0</div>
+        <div class="lbl">Bonnes réponses</div>
+      </div>
+      <div class="stat-fin">
+        <div class="val" id="fin-serie">0</div>
+        <div class="lbl">Meilleure série</div>
+      </div>
+      <div class="stat-fin">
+        <div class="val" id="fin-temps">0s</div>
+        <div class="lbl">Temps moyen</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-or" onclick="rejouer()">⚜ Rejouer</button>
+      <button class="btn btn-secondaire" onclick="aller('ecran-accueil')">Accueil</button>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    Application pédagogique · Histoire · 4ème · La Révolution française
+  </footer>
+
+</div><!-- /app -->
+
+
+<script>
+/* ================================================================
+   BASE DE DONNÉES DES QUESTIONS
+   ────────────────────────────────────────────────────────────────
+   Pour modifier ou ajouter des questions :
+   - question  : le texte de la question
+   - answers   : tableau de 4 réponses possibles
+   - correct   : index de la bonne réponse (0, 1, 2 ou 3)
+   - hint      : indice affiché en mode révision
+   - explanation: explication courte affichée après la réponse
+   - date      : date affichée dans le tableau récapitulatif
+   ================================================================ */
+const QUESTIONS = [
+  {
+    question: "Le 14 juillet 1789, qu'est-ce que le peuple de Paris a pris d'assaut, libérant ainsi des prisonniers politiques ?",
+    answers: [
+      "Le château de Versailles",
+      "La Bastille",
+      "Le Louvre",
+      "Les Invalides"
+    ],
+    correct: 1,
+    hint: "C'est une forteresse-prison qui symbolisait le pouvoir royal absolu.",
+    explanation: "La prise de la Bastille le 14 juillet 1789 est le symbole du début de la Révolution. C'est pourquoi cette date est devenue la fête nationale française.",
+    date: "14 juillet 1789"
+  },
+  {
+    question: "Le 4 août 1789, l'Assemblée nationale abolit de nombreux privilèges. Lesquels ?",
+    answers: [
+      "Les privilèges de l'armée royale",
+      "Les privilèges de la bourgeoisie",
+      "Les privilèges de la noblesse et du clergé",
+      "Les privilèges des marchands"
+    ],
+    correct: 2,
+    hint: "Elle abolit les droits du 1er et du 2e ordre de la société d'Ancien Régime.",
+    explanation: "La nuit du 4 août 1789, les nobles et le clergé renoncent à leurs privilèges : fin de la féodalité. C'est la fin de l'Ancien Régime.",
+    date: "4 août 1789"
+  },
+  {
+    question: "Que proclame l'Assemblée nationale le 26 août 1789 ?",
+    answers: [
+      "La Constitution de la France",
+      "La Déclaration des droits de l'Homme et du Citoyen",
+      "L'abolition de la monarchie",
+      "La création de la République"
+    ],
+    correct: 1,
+    hint: "Ce texte fondamental affirme les droits naturels de tous les hommes (liberté, égalité...).",
+    explanation: "La Déclaration des droits de l'Homme et du Citoyen pose les bases de la société nouvelle : liberté, égalité, souveraineté du peuple.",
+    date: "26 août 1789"
+  },
+  {
+    question: "En octobre 1789, des milliers de femmes marchent de Paris jusqu'à Versailles. Que réclament-elles principalement ?",
+    answers: [
+      "Le droit de vote pour les femmes",
+      "Du pain, car le peuple a faim",
+      "La libération des prisonniers",
+      "L'abolition de la noblesse"
+    ],
+    correct: 1,
+    hint: "Ces journées sont souvent appelées 'la marche de la faim'.",
+    explanation: "Les 5 et 6 octobre 1789, des femmes de Paris marchent vers Versailles pour réclamer du pain. Elles ramènent le roi et sa famille à Paris.",
+    date: "5–6 octobre 1789"
+  },
+  {
+    question: "Le 20 juin 1791, où le roi Louis XVI tente-t-il de fuir avec sa famille ?",
+    answers: [
+      "En Angleterre",
+      "En Espagne",
+      "À la frontière autrichienne (Varennes)",
+      "En Italie"
+    ],
+    correct: 2,
+    hint: "Il est arrêté dans une petite ville de Lorraine, près de la frontière.",
+    explanation: "La fuite à Varennes est un tournant : Louis XVI est reconnu et arrêté. Cet événement renforce la méfiance envers le roi et accélère la chute de la monarchie.",
+    date: "20–21 juin 1791"
+  },
+  {
+    question: "Le 10 août 1792, le peuple parisien attaque les Tuileries. Quelle est la conséquence immédiate ?",
+    answers: [
+      "La mort de Robespierre",
+      "La suspension de Louis XVI et la chute de la monarchie",
+      "La déclaration de guerre à l'Autriche",
+      "L'adoption de la Constitution"
+    ],
+    correct: 1,
+    hint: "Cette journée met fin au pouvoir du roi.",
+    explanation: "Le 10 août 1792, les sans-culottes et les fédérés prennent les Tuileries. Louis XVI est suspendu. C'est la fin pratique de la monarchie.",
+    date: "10 août 1792"
+  },
+  {
+    question: "Le 21 septembre 1792, qu'est-ce que la Convention nationale proclame ?",
+    answers: [
+      "Le Royaume constitutionnel",
+      "La 1ère République française",
+      "L'Empire napoléonien",
+      "La Confédération française"
+    ],
+    correct: 1,
+    hint: "C'est la première fois que la France devient officiellement une République.",
+    explanation: "Le 21 septembre 1792, la monarchie est abolie et la République est proclamée. C'est l'an I de la République.",
+    date: "21 septembre 1792"
+  },
+  {
+    question: "Le 21 janvier 1793, que se passe-t-il sur la place de la Révolution à Paris ?",
+    answers: [
+      "Le couronnement de Napoléon",
+      "La signature de la paix avec l'Autriche",
+      "L'exécution du roi Louis XVI à la guillotine",
+      "L'arrestation de Robespierre"
+    ],
+    correct: 2,
+    hint: "Le citoyen Louis Capet est condamné à mort par la Convention.",
+    explanation: "Louis XVI est guillotiné le 21 janvier 1793. Ce régicide choque les monarchies européennes et aggrave les guerres contre la France.",
+    date: "21 janvier 1793"
+  },
+  {
+    question: "Durant la Terreur (1793–1794), qui dirige le Comité de salut public avec une autorité quasi absolue ?",
+    answers: [
+      "Georges Danton",
+      "Jean-Paul Marat",
+      "Maximilien Robespierre",
+      "Napoléon Bonaparte"
+    ],
+    correct: 2,
+    hint: "Il est surnommé 'l'Incorruptible' et sera lui-même guillotiné le 9 thermidor.",
+    explanation: "Robespierre dirige le gouvernement révolutionnaire pendant la Terreur. Des milliers de personnes sont guillotinées. Il est renversé le 9 thermidor an II.",
+    date: "1793–1794"
+  },
+  {
+    question: "Le 9 novembre 1799 (18 Brumaire), quel général prend le pouvoir par un coup d'État, mettant fin à la Révolution ?",
+    answers: [
+      "Le général Hoche",
+      "Le général Jourdan",
+      "Le général Kléber",
+      "Le général Bonaparte"
+    ],
+    correct: 3,
+    hint: "Il deviendra plus tard Consul, puis Empereur des Français.",
+    explanation: "Le coup d'État du 18 Brumaire an VIII permet à Napoléon Bonaparte de s'emparer du pouvoir. La Révolution française prend fin. Le Consulat commence.",
+    date: "9 novembre 1799"
+  }
+];
+
+/* ================================================================
+   ÉTAT DU JEU
+   ================================================================ */
+let etat = {
+  questionsActuelles: [],   // Questions mélangées pour la partie
+  indexQuestion: 0,          // Index de la question courante
+  score: 0,                  // Score total
+  serieActuelle: 0,          // Série en cours
+  meilleureSerie: 0,         // Meilleure série de la partie
+  modeRevision: false,       // Mode révision activé
+  timerIntervalle: null,     // Référence au setInterval du timer
+  tempsRestant: 20,          // Secondes restantes
+  repondu: false,            // A-t-on répondu à la question courante ?
+  tempsMoyenTotal: 0,        // Cumul pour calculer le temps moyen
+  bonnesReponses: 0          // Compteur de bonnes réponses
+};
+
+/* ================================================================
+   INITIALISATION
+   ================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  // Remplir le tableau des journées dans l'accueil
+  const tableau = document.getElementById('tableau-journees');
+  const corps = QUESTIONS.map(q => `
+    <div class="journee">
+      <span class="journee-date">${q.date}</span>
+      <span class="journee-desc">${q.explanation}</span>
+    </div>
+  `).join('');
+  tableau.innerHTML += corps;
+});
+
+/* ================================================================
+   NAVIGATION ENTRE ÉCRANS
+   ================================================================ */
+function aller(idEcran) {
+  document.querySelectorAll('[id^="ecran-"]').forEach(e => e.classList.add('cache'));
+  document.getElementById(idEcran).classList.remove('cache');
+}
+
+/* ================================================================
+   BASCULE MODE RÉVISION
+   ================================================================ */
+function basculerModeRevision() {
+  etat.modeRevision = !etat.modeRevision;
+  document.getElementById('toggle-revision').classList.toggle('actif', etat.modeRevision);
+}
+
+/* ================================================================
+   DÉMARRER LE JEU
+   ================================================================ */
+function demarrerJeu() {
+  // Mélanger et prendre toutes les questions
+  etat.questionsActuelles = [...QUESTIONS].sort(() => Math.random() - 0.5);
+  etat.indexQuestion   = 0;
+  etat.score           = 0;
+  etat.serieActuelle   = 0;
+  etat.meilleureSerie  = 0;
+  etat.bonnesReponses  = 0;
+  etat.tempsMoyenTotal = 0;
+
+  aller('ecran-jeu');
+  afficherQuestion();
+}
+
+/* ================================================================
+   AFFICHER UNE QUESTION
+   ================================================================ */
+function afficherQuestion() {
+  const q       = etat.questionsActuelles[etat.indexQuestion];
+  const total   = etat.questionsActuelles.length;
+  const numero  = etat.indexQuestion + 1;
+  const pct     = Math.round((etat.indexQuestion / total) * 100);
+
+  etat.repondu = false;
+  etat.tempsRestant = 20;
+
+  // Mise à jour tableau de bord
+  document.getElementById('score-display').textContent  = etat.score;
+  document.getElementById('q-display').textContent      = `${numero}/${total}`;
+  document.getElementById('serie-display').textContent  = `${etat.serieActuelle}🔥`;
+  document.getElementById('q-numero').textContent       = `Question ${numero}`;
+  document.getElementById('q-texte').textContent        = q.question;
+  document.getElementById('timer').textContent          = etat.modeRevision ? '∞' : etat.tempsRestant;
+  document.getElementById('timer').classList.remove('urgence');
+
+  // Progression
+  document.getElementById('progress-texte').textContent = `Question ${numero} sur ${total}`;
+  document.getElementById('progress-pct').textContent   = `${pct}%`;
+  document.getElementById('progress-fill').style.width  = `${pct}%`;
+
+  // Mode révision
+  const badgeMode = document.getElementById('badge-mode');
+  badgeMode.classList.toggle('cache', !etat.modeRevision);
+
+  // Indice (mode révision)
+  const indiceDiv  = document.getElementById('indice');
+  const indiceTexte = document.getElementById('indice-texte');
+  if (etat.modeRevision) {
+    indiceTexte.textContent = q.hint;
+    indiceDiv.classList.add('visible');
+  } else {
+    indiceDiv.classList.remove('visible');
+  }
+
+  // Cacher explication et bouton suivant
+  document.getElementById('explication').classList.remove('visible');
+  document.getElementById('btn-suivant').classList.add('cache');
+
+  // Construire les réponses
+  const grille = document.getElementById('grille-reponses');
+  grille.innerHTML = '';
+  const lettres = ['A', 'B', 'C', 'D'];
+  q.answers.forEach((rep, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-reponse';
+    btn.innerHTML = `<span class="lettre">${lettres[i]}</span>${rep}`;
+    btn.onclick = () => validerReponse(i);
+    grille.appendChild(btn);
+  });
+
+  // Démarrer le timer (si mode défi)
+  if (!etat.modeRevision) {
+    clearInterval(etat.timerIntervalle);
+    etat.timerIntervalle = setInterval(tickTimer, 1000);
+  }
+}
+
+/* ================================================================
+   TIMER
+   ================================================================ */
+function tickTimer() {
+  etat.tempsRestant--;
+  const timerEl = document.getElementById('timer');
+  timerEl.textContent = etat.tempsRestant;
+
+  if (etat.tempsRestant <= 5) timerEl.classList.add('urgence');
+  else                        timerEl.classList.remove('urgence');
+
+  if (etat.tempsRestant <= 0) {
+    clearInterval(etat.timerIntervalle);
+    if (!etat.repondu) {
+      validerReponse(-1); // Temps écoulé
+    }
+  }
+}
+
+/* ================================================================
+   VALIDER UNE RÉPONSE
+   ================================================================ */
+function validerReponse(index) {
+  if (etat.repondu) return;
+  etat.repondu = true;
+  clearInterval(etat.timerIntervalle);
+
+  const q         = etat.questionsActuelles[etat.indexQuestion];
+  const tempsUsed = 20 - etat.tempsRestant;
+  const boutons   = document.querySelectorAll('.btn-reponse');
+  const correct   = index === q.correct;
+
+  // Colorer les boutons
+  boutons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === index) btn.classList.add('incorrect');
+  });
+
+  if (correct) {
+    // Bonus de vitesse (max +5 points si < 5 secondes)
+    const bonus = etat.modeRevision ? 0 : Math.max(0, Math.round((20 - tempsUsed) / 4));
+    const points = 10 + bonus;
+    etat.score += points;
+    etat.serieActuelle++;
+    etat.bonnesReponses++;
+    if (etat.serieActuelle > etat.meilleureSerie) etat.meilleureSerie = etat.serieActuelle;
+
+    document.getElementById('score-display').textContent = etat.score;
+    document.getElementById('serie-display').textContent = `${etat.serieActuelle}🔥`;
+
+    if (bonus > 0) afficherNotif(`+${points} pts ⚡ Bonus rapidité !`);
+    else           afficherNotif(`+${points} pts ✓ Bonne réponse !`);
+
+    jouerSon('succes');
+    if (etat.serieActuelle >= 3) lancerConfettis();
+
+  } else {
+    etat.serieActuelle = 0;
+    document.getElementById('serie-display').textContent = `0🔥`;
+
+    if (index === -1) afficherNotif('⏱ Temps écoulé !');
+    else              afficherNotif('✗ Mauvaise réponse');
+
+    jouerSon('echec');
+  }
+
+  // Temps moyen
+  etat.tempsMoyenTotal += tempsUsed;
+
+  // Afficher explication
+  const expDiv = document.getElementById('explication');
+  document.getElementById('explication-texte').textContent = q.explanation;
+  expDiv.classList.add('visible');
+
+  // Bouton suivant
+  document.getElementById('btn-suivant').classList.remove('cache');
+}
+
+/* ================================================================
+   QUESTION SUIVANTE
+   ================================================================ */
+function questionSuivante() {
+  etat.indexQuestion++;
+  if (etat.indexQuestion >= etat.questionsActuelles.length) {
+    afficherResultats();
+  } else {
+    afficherQuestion();
+  }
+}
+
+/* ================================================================
+   AFFICHER LES RÉSULTATS FINAUX
+   ================================================================ */
+function afficherResultats() {
+  aller('ecran-fin');
+
+  const total = etat.questionsActuelles.length;
+  const pct   = etat.bonnesReponses / total;
+  const tMoy  = Math.round(etat.tempsMoyenTotal / total);
+
+  // Score et stats
+  document.getElementById('score-fin').textContent    = etat.score;
+  document.getElementById('fin-bonnes').textContent   = `${etat.bonnesReponses}/${total}`;
+  document.getElementById('fin-serie').textContent    = etat.meilleureSerie;
+  document.getElementById('fin-temps').textContent    = etat.modeRevision ? '∞' : `${tMoy}s`;
+
+  // Étoiles et badge
+  let etoiles, badge;
+  if (pct >= 0.9) {
+    etoiles = '⭐⭐⭐'; badge = '🏆 Héros de la Révolution !';
+  } else if (pct >= 0.7) {
+    etoiles = '⭐⭐✩'; badge = '⚔️ Bon Révolutionnaire';
+  } else if (pct >= 0.5) {
+    etoiles = '⭐✩✩'; badge = '📜 Apprenti Patriote';
+  } else {
+    etoiles = '✩✩✩'; badge = '📚 Retour à la révision !';
+  }
+
+  document.getElementById('etoiles-fin').textContent = etoiles;
+  document.getElementById('badge-fin').textContent   = badge;
+
+  if (pct >= 0.7) lancerConfettis(80);
+}
+
+/* ================================================================
+   REJOUER
+   ================================================================ */
+function rejouer() {
+  demarrerJeu();
+}
+
+/* ================================================================
+   CONFETTIS 🎊
+   ================================================================ */
+function lancerConfettis(n = 40) {
+  const conteneur = document.getElementById('confettis');
+  const couleurs  = ['#1a3a5c','#c0392b','#c8a84b','#2e7d4f','#2e6aad','#f0d98a'];
+
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+      background: ${couleurs[Math.floor(Math.random() * couleurs.length)]};
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${1.5 + Math.random() * 2}s;
+      animation-delay: ${Math.random() * 0.8}s;
+    `;
+    conteneur.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+/* ================================================================
+   SONS (WebAudio API — sans dépendance externe)
+   ================================================================ */
+function jouerSon(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'succes') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);          // Do
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);   // Mi
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);   // Sol
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.5);
+    } else {
+      osc.frequency.setValueAtTime(300, ctx.currentTime);
+      osc.frequency.setValueAtTime(220, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.4);
+    }
+  } catch(e) { /* Audio non disponible, pas grave */ }
+}
+
+/* ================================================================
+   NOTIFICATION FLOTTANTE
+   ================================================================ */
+let notifTimeout;
+function afficherNotif(message) {
+  const ancienne = document.querySelector('.notif');
+  if (ancienne) ancienne.remove();
+  clearTimeout(notifTimeout);
+
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.textContent = message;
+  document.body.appendChild(el);
+
+  notifTimeout = setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.4s';
+    setTimeout(() => el.remove(), 400);
+  }, 1800);
+}
+</script>
+</body>
+</html>
